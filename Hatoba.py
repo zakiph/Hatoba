@@ -88,7 +88,8 @@ def delete_expired_files(interval=app.config['DELETION_INTERVAL']):
                 db.commit()
 
             time.sleep(interval)
-if has_app_context():
-    thread = Thread(target=delete_expired_files)
-    thread.daemon = True
-    thread.start()
+
+print("Starting thread")
+thread = Thread(target=delete_expired_files)
+thread.daemon = True
+thread.start()

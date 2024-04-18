@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const fileCells = [fileRow.insertCell(0), fileRow.insertCell(1), fileRow.insertCell(2)];
             fileCells[0].appendChild(document.createElement('a'));
             fileCells[0].querySelector('a').innerText = file.original_name;
-            fileRow.dataset.filename = file.filename;
+            fileRow.dataset.filename = file.name;
             fileCells[0].querySelector('a').href = `/f/${file.name}`;
             fileCells[1].innerText = formatBytes(file.size);
             if (file.expires) {
