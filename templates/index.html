@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<template id="timer-template">
+    <div class="timer">
+        <span><small>Days</small>
+            <span class="Days">00</span>
+        </span>
+        :
+        <span><small>Hours</small>
+            <span class="Hours">00</span>
+        </span>
+        :
+        <span><small>Minutes</small>
+            <span class="Minutes">00</span>
+        </span>
+        :
+        <span><small>Seconds</small>
+            <span class="Seconds">00</span>
+        </span>
+    </div>
+</template>
+<div id="container">
+    {% if logged_in %}
+        <span id="logout" class="corner-button">Logout</span>
+    {% elif not config.DISABLE_LOGIN %}
+        <span id="to-login" class="corner-button">Login</span>
+    {% endif %}
+
+    <div id="header">
+        <h1>HATOBA</h1>
+        <h2>simpler than ever</h2>
+    </div>
+
+    <form id="theform" method=post enctype=multipart/form-data action="upload">
+        <button id="upload-button">select or drop files</button>
+        {% if config.MAX_CONTENT_LENGTH %}
+            <input id="file-input" type="file" multiple data-maxsize="{{config.MAX_CONTENT_LENGTH}}">
+        {% else %}
+            <input id="file-input" type="file" multiple>
+        {% endif %}
+        {% if not config.FIXED_EXPIRATION %}
+            <select id="expiration">
+                {% set units = {'m': 'Minutes', 'h': 'Hours', 'd': 'Days', 'w': 'Weeks'} %}
+                {% for option in config.EXPIRATION_OPTIONS %}
+                    <option value="{{ option }}">{{ option | format_expiration_option }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+    </form>
+
+    {% if config.MAX_CONTENT_LENGTH %}
+        <span class="info-span">Maximum upload size: {{ config.MAX_CONTENT_LENGTH | format_bytes }}</span>
+    {% endif %}
+
+    <div id="table-wrapper">
+    <table id="file-list">
+        <thead>
+            <tr>
+                <th data-format="string">File Name</th>
+                <th data-format="bytes">File Size</th>
+                <th data-format="string">File Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in files %}
+                <tr class="file-row" data-filename="{{ file.name }}">
+                    <td><a href="{{ '/f/' ~ file.name }}">{{ file.original_name }}</a></td>
+                    <td data-size="{{ file.size }}">
+                        {{ file.size | format_bytes }}
+                    </td>
+                    <td>
+                        <div class="timer" {{ 'data-time=' ~ file.expires if file.expires else '' }}>
+                            <span><small>Days</small>
+                                <span class="Days">00</span>
+                            </span>
+                            :
+                            <span><small>Hours</small>
+                                <span class="Hours">00</span>
+                            </span>
+                            :
+                            <span><small>Minutes</small>
+                                <span class="Minutes">00</span>
+                            </span>
+                            :
+                            <span><small>Seconds</small>
+                                <span class="Seconds">00</span>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <img id="corner-img" src="{{ url_for('static', filename='img.png') }}" draggable="false">
+</div>
+
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}
