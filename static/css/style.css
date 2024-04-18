@@ -101,7 +101,7 @@ button {
 }
 
 #file-list td:first-child {
-    font-family: "Raleway";
+    font-family: "Raleway", sans-serif;
     line-height: 0.5;
 }
 

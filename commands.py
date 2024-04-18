@@ -101,15 +101,19 @@ def add_file_command(path):
     click.echo(f'File {basename} added as {filename}.')
     click.echo(f'File link is /f/{filename}.')
 
+from datetime import datetime
+
 @click.command('print-stats')
 def print_stats_command():
     """Print the stats."""
     db = get_db()
     users = db.execute('SELECT * FROM users').fetchall()
     click.echo(f'Number of users: {len(users)}')
+    click.echo(f'New users in the past month: {len([user for user in users if user["created"] > datetime.now() - timedelta(days=30)])}')
 
     files = db.execute('SELECT * FROM files').fetchall()
     click.echo(f'Number of files: {len(files)}')
+    click.echo(f'New files in the past month: {len([file for file in files if file["created"] > datetime.now() - timedelta(days=30)])}')
     click.echo(f'Total size: {sum(file["size"] for file in files)} bytes')
     click.echo(f'File types: {set(file["type"] for file in files)}')
     count_per_type = db.execute('SELECT type, COUNT(*) FROM files GROUP BY type').fetchall()
