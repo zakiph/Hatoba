@@ -94,7 +94,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // click table row to copy link
     document.querySelector('#file-list tbody').addEventListener('click', function(event) {
-        if (event.shiftKey) return;
+        var checked = document.querySelector('#delete-switch input').checked;
+        if (event.shiftKey || checked) return;
         if (event.target.tagName === 'A') return;
         const row = event.target.closest('tr');
         if (!row) return;
@@ -125,7 +126,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // if shift key is held then delete file
     document.querySelector('#file-list tbody').addEventListener('click', function(event) {
-        if (!event.shiftKey) return;
+        var checked = document.querySelector('#delete-switch input').checked;
+        if (!event.shiftKey && !checked) return;
         const row = event.target.closest('tr');
         if (!row) return;
         const filename = row.dataset.filename;
@@ -170,6 +172,31 @@ document.addEventListener('DOMContentLoaded', function() {
         .then((response) => response.json())
         .then((data) => localStorage.setItem('files', JSON.stringify(data.files)));
     }
+
+    document.getElementById('corner-img').addEventListener('contextmenu', function(event) {
+        event.preventDefault();
+    });
+
+    // media query for mobile
+    const mobile = window.matchMedia('(max-width: 768px)');
+
+    function handleMobile(e) {
+        const small_dict = {'D': 'Days', 'H': 'Hours', 'M': 'Minutes', 'S': 'Seconds'};
+        if (e.matches) {
+            document.getElementById('upload-button').innerText = 'select files';
+            document.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
+            document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
+        } else {
+            document.getElementById('delete-switch').style.display = 'none';
+            document.getElementById('upload-button').innerText = 'select or drop files';
+            document.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
+            document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
+        }
+        console.log('mobile', e.matches);
+    }
+
+    handleMobile(mobile);
+    mobile.addEventListener('change', handleMobile);
 
     // set timer to update timers on page
     setInterval(updateTimer, 1000);
