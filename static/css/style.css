@@ -4,8 +4,8 @@
 }
 
 html, body {
-    padding: 0px !important;
-    margin: 0px !important;
+    padding: 0px;
+    margin: 0px;
 }
 
 body {
@@ -43,10 +43,6 @@ button {
 
 /* page header */
 
-/* #header {
-    margin-top: 3rem;
-} */
-
 #header h1 {
     font-size: 2.5rem;
     margin-bottom: 1rem;
@@ -78,6 +74,7 @@ button {
     cursor: pointer;
 
     transition: color 0.6s;
+    transition: background-color 0.1s;
 }
 
 #upload-button:hover {
@@ -187,7 +184,7 @@ button {
 
 #file-list .active::after {
     content: "▲";
-    margin-left: 0.5rem;
+    margin-left: 0.25rem;
     font-size: 0.8rem;
     position: absolute;
 }
@@ -276,7 +273,7 @@ progress[value]::-webkit-progress-value {
     z-index: 0;
     opacity: 0.5;
     transition: opacity 0.6s;
-    mix-blend-mode: multiply; /* maybe */
+    /* mix-blend-mode: multiply; */
     max-width: 70%;
     max-height: 100%;
     user-select: none;
@@ -410,6 +407,7 @@ option:checked {
     gap: 10px;
     margin-top: 1rem;
     font-size: 1.2rem;
+    display: none;
 }
 
 /* mobile css */
@@ -434,4 +432,33 @@ option:checked {
     progress[value] {
         min-width: 100px;
     }
+    #delete-switch {
+        display: flex;
+    }
+}
+
+/* dark mode */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --primary-color: #f4f1f1;
+        --secondary-color: #000000;
+    }
+
+    .dragover {
+        --secondary-color: #black; /* laggy */
+    }
+
+    progress[value]::-webkit-progress-bar {
+        background-color: #333333;
+    }
+
+    #upload-button:hover {
+        background-color: #777777;
+    }
+
+    #upload-button:active {
+        background-color: #555555;
+    }
+
 }

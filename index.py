@@ -52,11 +52,10 @@ def file(filename):
     file = db.execute(
         'SELECT * FROM files WHERE name = ?', (filename,)
     ).fetchone()
-    print(file)
     if file is None:
         return abort(404)
     return send_from_directory(current_app.config['UPLOAD_FOLDER'], filename, as_attachment=False, download_name=file['original_name'])
 
-@bp.errorhandler(404)
+@bp.app_errorhandler(404)
 def page_not_found(e):
     return render_template('404.html'), 404

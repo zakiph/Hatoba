@@ -1,8 +1,8 @@
-import os, string, secrets, sys
+import os, string, secrets
 from datetime import datetime, timedelta, timezone
 
 from flask import (
-    Blueprint, flash, g, request, session, current_app
+    Blueprint, request, session, current_app
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
@@ -36,8 +36,10 @@ def register():
         return {'message': 'Password is required.'}, 400
     elif len(username) < 4:
         return {'message': 'Username must be at least 4 characters.'}, 400
-    elif len(password) < 4:
-        return {'message': 'Password must be at least 4 characters.'}, 400
+    elif len(username) > 20:
+        return {'message': 'Username must be at most 20 characters.'}, 400
+    elif len(password) < 8:
+        return {'message': 'Password must be at least 8 characters.'}, 400
     elif db.execute(
         'SELECT id FROM users WHERE username = ?', (username,)
     ).fetchone() is not None:

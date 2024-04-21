@@ -83,7 +83,6 @@ document.addEventListener('DOMContentLoaded', function() {
     logoutBtn?.addEventListener('click', function() {
         fetch('/api/logout', { method: 'POST' }).then(() => {
             localStorage.removeItem('files');
-            console.log('logged out');
             localStorage.removeItem('loggedIn');
             document.body.style.animation = 'fadeOut 1s forwards';
             document.body.addEventListener('animationend', function() {
@@ -130,6 +129,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!event.shiftKey && !checked) return;
         const row = event.target.closest('tr');
         if (!row) return;
+        if (row.querySelector('.timer.expired') || row.querySelector('td.error')) {row.remove(); return;}
+        if (row.querySelector('progress')) {row.xhrObject.abort(); return;}
         const filename = row.dataset.filename;
         const password = JSON.parse(localStorage.getItem('files')).find(file => file.name === filename).password;
         fetch(`/api/delete`, { method: 'POST' , headers: { 'Content-Type': 'application/json' },
@@ -187,12 +188,10 @@ document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
             document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
         } else {
-            document.getElementById('delete-switch').style.display = 'none';
             document.getElementById('upload-button').innerText = 'select or drop files';
             document.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
             document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
         }
-        console.log('mobile', e.matches);
     }
 
     handleMobile(mobile);
@@ -270,6 +269,8 @@ function uploadFiles(files, fileRows) {
         if (parseInt(expiration)) formData.append('expiration', expiration);
 
         const xhr = new XMLHttpRequest();
+
+        fileRows[i].xhrObject = xhr;
 
         xhr.upload.onprogress = function(event) {
             fileRows[i].cells[2].firstChild.value = event.loaded / event.total * 100;

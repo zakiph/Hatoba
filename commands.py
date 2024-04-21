@@ -34,50 +34,18 @@ def delete_user_command(username):
         click.echo(f'User {username} deleted.')
 
 
-import configparser
+from config import load_config
 from flask import current_app
-from datetime import timedelta
-
-config = configparser.ConfigParser()
-
-config.read('config.ini')
+from api import generate_random_string
+import os
 
 @click.command('refresh-config')
 def refresh_config_command():
     """Refresh the config."""
     with current_app.app_context():
-        current_app.config['TITLE'] = config['app_settings'].get('title', '⌈HATOBA⌋')
-        current_app.config['DATABASE'] = os.path.join(config['app_settings'].get('database_path', current_app.instance_path), 'hatoba.sqlite')
-        current_app.config['UPLOAD_FOLDER'] = config['app_settings'].get('upload_folder', os.path.join(current_app.instance_path, 'files'))
-
-        current_app.config['IS_BLACKLIST'] = config['app_settings'].getboolean('is_blacklist', False)
-        file_extensions = set(config['app_settings'].get('file_extensions', '').lower().split(', '))
-        if file_extensions != {''}:
-            current_app.config['FILE_EXTENSIONS'] = file_extensions
-
-        max_file_size = config['app_settings'].get('max_file_size')
-        if max_file_size:
-            current_app.config['MAX_CONTENT_LENGTH'] = (int(max_file_size) * 1024 * 1024)
-
-        current_app.config['KEEP_ORIGINAL_NAME'] = config['app_settings'].getboolean('keep_original_name', False)
-
-        fixed_expiration = config['app_settings'].get('fixed_expiration')
-        if fixed_expiration:
-            current_app.config['FIXED_EXPIRATION'] = fixed_expiration
-
-        current_app.config['EXPIRATION_OPTIONS'] = config['app_settings'].get('expiration_options', '7d, 14d, 30d, 0').split(', ')
-
-        current_app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=config['app_settings'].getint('session_lifetime', 31))
-        current_app.config['DELETION_INTERVAL'] = config['app_settings'].getint('deletion_interval', 60)
-
-        current_app.config['DISABLE_LOGIN'] = config['app_settings'].getboolean('disable_login', False)
-        current_app.config['DISABLE_REGISTRATION'] = config['app_settings'].getboolean('disable_registration', False)
-        current_app.config['ALLOW_ANONYMOUS_UPLOAD'] = config['app_settings'].getboolean('allow_anonymous_upload', True)
+        load_config(current_app)
 
     click.echo('Config refreshed.')
-
-from api import generate_random_string
-import os
 
 @click.command('add-file')
 @click.argument('path')
@@ -86,10 +54,15 @@ def add_file_command(path):
     basename = os.path.basename(path)
     while True:
         filename = generate_random_string(8) + '.' + basename.rsplit('.', 1)[1].lower()
-        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-        if not os.path.exists(file_path):
+        server_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        if not os.path.exists(server_path):
             break
-    # os.symlink(path, file_path)
+
+    try:
+        os.symlink(path, server_path)
+    except OSError as e:
+        click.echo(f'Failed to symlink {path}: {e}')
+        return
 
     db = get_db()
     db.execute(
@@ -99,13 +72,13 @@ def add_file_command(path):
     db.commit()
 
     click.echo(f'File {basename} added as {filename}.')
-    click.echo(f'File link is /f/{filename}.')
+    click.echo(f'File link is http://{current_app.config["DOMAIN"]}/f/{filename}')
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 @click.command('print-stats')
 def print_stats_command():
-    """Print the stats."""
+    """Print site stats."""
     db = get_db()
     users = db.execute('SELECT * FROM users').fetchall()
     click.echo(f'Number of users: {len(users)}')

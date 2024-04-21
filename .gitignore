@@ -5,4 +5,5 @@ __pycache__/
 
 instance/
 
+secret_key
 TODO.txt
