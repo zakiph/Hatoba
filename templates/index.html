@@ -39,14 +39,12 @@
         {% else %}
             <input id="file-input" type="file" multiple>
         {% endif %}
-        {% if not config.FIXED_EXPIRATION %}
-            <select id="expiration">
-                {% set units = {'m': 'Minutes', 'h': 'Hours', 'd': 'Days', 'w': 'Weeks'} %}
-                {% for option in config.EXPIRATION_OPTIONS %}
-                    <option value="{{ option }}">{{ option | format_expiration_option }}</option>
-                {% endfor %}
-            </select>
-        {% endif %}
+        <select id="expiration" {% if config.EXPIRATION_OPTIONS|length == 1 %}style="display: none;"{% endif %}>
+            {% set units = {'m': 'Minutes', 'h': 'Hours', 'd': 'Days', 'w': 'Weeks'} %}
+            {% for option in config.EXPIRATION_OPTIONS %}
+                <option value="{{ option }}">{{ option | format_expiration_option }}</option>
+            {% endfor %}
+        </select>
     </form>
 
     {% if config.MAX_CONTENT_LENGTH %}
@@ -70,23 +68,30 @@
                         {{ file.size | format_bytes }}
                     </td>
                     <td>
-                        <div class="timer" {{ 'data-time=' ~ file.expires if file.expires else '' }}>
-                            <span><small>Days</small>
-                                <span class="Days">00</span>
+                        {% if file.expires %}
+                            <div class="timer" data-time={{ file.expires }}>
+                                <span><small>Days</small>
+                                    <span class="Days">00</span>
+                                </span>
+                                :
+                                <span><small>Hours</small>
+                                    <span class="Hours">00</span>
+                                </span>
+                                :
+                                <span><small>Minutes</small>
+                                    <span class="Minutes">00</span>
+                                </span>
+                                :
+                                <span><small>Seconds</small>
+                                    <span class="Seconds">00</span>
+                                </span>
+                            </div>
+                        {% else %}
+                            <span class="permanent-date">
+                                <small>Uploaded:</small>
+                                {{ file.created }}
                             </span>
-                            :
-                            <span><small>Hours</small>
-                                <span class="Hours">00</span>
-                            </span>
-                            :
-                            <span><small>Minutes</small>
-                                <span class="Minutes">00</span>
-                            </span>
-                            :
-                            <span><small>Seconds</small>
-                                <span class="Seconds">00</span>
-                            </span>
-                        </div>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}

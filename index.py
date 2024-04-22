@@ -33,7 +33,7 @@ def index():
     if session.get('user_id'):
         db = get_db()
         files = db.execute(
-            'SELECT f.name, f.original_name, f.size, strftime(\'%s\', f.expires) AS expires, f.password'
+            'SELECT f.name, f.original_name, f.size, strftime(\'%d/%m/%Y %H:%M:%S\', f.created) AS created, strftime(\'%s\', f.expires) AS expires, f.password'
             ' FROM files f JOIN users u ON f.owner = u.id'
             ' WHERE u.id = ?', (session['user_id'],)
         ).fetchall()

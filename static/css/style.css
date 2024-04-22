@@ -308,6 +308,21 @@ progress[value]::-webkit-progress-value {
     font-weight: bold;
 }
 
+/* upload date stamp */
+
+.permanent-date {
+    display: flex;
+    flex-direction: column;
+    margin: -0.5rem 0;
+}
+
+.permanent-date small {
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-align: left;
+    margin-left: 2px;
+}
+
 /* max upload size info span */
 
 .info-span {
@@ -325,8 +340,11 @@ progress[value]::-webkit-progress-value {
 .switch {
     position: relative;
     display: inline-block;
-    width: 40px;
-    height: 20px;
+    --width: 40px;
+    --height: 20px;
+    --gap: 1px;
+    width: var(--width);
+    height: var(--height);
 }
 
 .switch input {
@@ -350,10 +368,10 @@ progress[value]::-webkit-progress-value {
 .slider:before {
     position: absolute;
     content: "";
-    height: 18px;
-    width: 18px;
-    left: 1px;
-    bottom: 1px;
+    height: calc(var(--height) - (var(--gap) * 2));
+    width: calc(var(--height) - (var(--gap) * 2));
+    left: var(--gap);
+    bottom: var(--gap);
     background-color: var(--secondary-color, #f4f1f1);
     transition: .4s;
     border-radius: 5px;
@@ -364,7 +382,7 @@ input:checked+.slider {
 }
 
 input:checked+.slider:before {
-    transform: translateX(20px);
+    transform: translateX(calc(var(--width) - var(--height)));
 }
 
 /* select input */
@@ -429,6 +447,10 @@ option:checked {
     .timer > span {
         width: auto;
     }
+    .permanent-date small {
+        margin-left: 0;
+        text-align: center;
+    }
     progress[value] {
         min-width: 100px;
     }
@@ -439,26 +461,35 @@ option:checked {
 
 /* dark mode */
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --primary-color: #f4f1f1;
-        --secondary-color: #000000;
-    }
+#dark-mode-toggle.switch {
+    position: fixed;
+    top: 5px;
+    left: 5px;
+    --width: 32px;
+    --height: 18px;
+}
 
-    .dragover {
-        --secondary-color: #black; /* laggy */
-    }
+#dark-mode-toggle input:checked+.slider {
+    background-color: var(--primary-color, #f4f1f1);
+}
 
-    progress[value]::-webkit-progress-bar {
-        background-color: #333333;
-    }
+body.dark-mode {
+    --primary-color: #f4f1f1;
+    --secondary-color: #000000;
+}
 
-    #upload-button:hover {
-        background-color: #777777;
-    }
+.dark-mode .dragover {
+    --secondary-color: #black;
+}
 
-    #upload-button:active {
-        background-color: #555555;
-    }
+.dark-mode progress[value]::-webkit-progress-bar {
+    background-color: #333333;
+}
 
+.dark-mode #upload-button:hover {
+    background-color: #777777;
+}
+
+.dark-mode #upload-button:active {
+    background-color: #555555;
 }

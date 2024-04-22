@@ -26,7 +26,6 @@ def load_config(app, config_path='config.ini'):
         IS_BLACKLIST=config['app_settings'].getboolean('is_blacklist', False),
         MAX_CONTENT_LENGTH=(int(config['app_settings'].get('max_file_size')) * 1024 * 1024) if config['app_settings'].get('max_file_size') else None,
         KEEP_ORIGINAL_NAME=config['app_settings'].getboolean('keep_original_name', False),
-        FIXED_EXPIRATION=config['app_settings'].get('fixed_expiration'),
         EXPIRATION_OPTIONS=config['app_settings'].get('expiration_options', '30m, 6h, 1d, 2w').split(', '),
         PERMANENT_SESSION_LIFETIME=timedelta(days=config['app_settings'].getint('session_lifetime', 31)),
         DELETION_INTERVAL=config['app_settings'].getint('deletion_interval', 60),

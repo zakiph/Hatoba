@@ -181,9 +181,6 @@ def upload():
         }
 
         expiration = (datetime.now(timezone.utc) + expiration_options[request.form.get('expiration')[-1]] * int(request.form.get('expiration')[:-1])) if request.form.get('expiration') else None
-        if current_app.config.get('FIXED_EXPIRATION'):
-            expiration = (datetime.now(timezone.utc) + expiration_options[current_app.config['FIXED_EXPIRATION'][-1]] * int(current_app.config['FIXED_EXPIRATION'][:-1]))
-
         filetype = magika.identify_bytes(file.stream.read()).output.ct_label if magika is not None else filename.rsplit('.', 1)[1].lower()
         password = generate_random_string(16)
         db = get_db()
@@ -198,6 +195,7 @@ def upload():
                 'original_name': secure_filename(file.filename),
                 'password': password,
                 'size': os.path.getsize(file_path),
+                'created': int(datetime.now().timestamp()),
                 'expiration': int(expiration.timestamp()) if expiration else None}
     return {'message': 'File type not allowed.'}, 400
 
@@ -232,7 +230,7 @@ def list_files():
         return {'message': 'Not logged in.'}, 400
     db = get_db()
     files = db.execute(
-        'SELECT f.name, f.original_name, f.size, strftime(\'%s\', f.expires) AS expires, f.password'
+        'SELECT f.name, f.original_name, f.size, strftime(\'%s\', f.created) AS created, strftime(\'%s\', f.expires) AS expires, f.password'
         ' FROM files f JOIN users u ON f.owner = u.id'
         ' WHERE u.id = ?', (session.get('user_id'),)
     ).fetchall()

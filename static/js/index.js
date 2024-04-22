@@ -51,12 +51,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // store expiration in localStorage
-    if (expirationInput) {
-        expirationInput.value = localStorage.getItem('expiration') || expirationInput.value;
-        expirationInput.addEventListener('input', function() {
-            localStorage.setItem('expiration', expirationInput.value);
-        });
-    }
+    expirationInput.value = localStorage.getItem('expiration') || expirationInput.value;
+    if (expirationInput.value === '') expirationInput.selectedIndex = 0;
+    expirationInput.addEventListener('input', function() {
+        localStorage.setItem('expiration', expirationInput.value);
+    });
 
     // Table sorting
     tableHeaders.forEach((header, index) => {
@@ -185,17 +184,62 @@ document.addEventListener('DOMContentLoaded', function() {
         const small_dict = {'D': 'Days', 'H': 'Hours', 'M': 'Minutes', 'S': 'Seconds'};
         if (e.matches) {
             document.getElementById('upload-button').innerText = 'select files';
-            document.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
+            document.querySelectorAll('.timer small').forEach(small => small.innerText = small.innerText[0]);
             document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small.innerText[0]);
+
+            document.querySelectorAll('.permanent-date').forEach(e => {
+                var dateTime = e.innerText.split('\n')[1].split(' ');
+                console.log(dateTime);
+                e.innerHTML = "<small>Uploaded:</small> " + dateTime[0];
+                e.dataset.time = dateTime[1];
+            });
         } else {
             document.getElementById('upload-button').innerText = 'select or drop files';
-            document.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
+            document.querySelectorAll('.timer small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
             document.getElementById('timer-template').content.querySelectorAll('small').forEach(small => small.innerText = small_dict[small.innerText] || small.innerText);
+
+            document.querySelectorAll('.permanent-date').forEach(e => {
+                if (!e.dataset.time) return;
+                e.innerHTML += ' ' + e.dataset.time;
+            });
         }
     }
 
     handleMobile(mobile);
     mobile.addEventListener('change', handleMobile);
+
+    // dark mode
+
+    const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkBtn = document.querySelector('#dark-mode-toggle input');
+
+    function handleDarkMode(e) {
+        if (e.matches) {
+            document.body.classList.add('dark-mode');
+            darkBtn.checked = true;
+        } else {
+            document.body.classList.remove('dark-mode');
+            darkBtn.checked = false;
+        }
+    }
+
+    handleDarkMode(darkMode);
+    darkMode.addEventListener('change', handleDarkMode);
+
+    darkBtn.addEventListener('change', function() {
+        if (darkBtn.checked) {
+            document.body.classList.add('dark-mode');
+            localStorage.setItem('darkMode', 'true');
+        } else {
+            document.body.classList.remove('dark-mode');
+            localStorage.setItem('darkMode', 'false');
+        }
+    });
+
+    if (localStorage.getItem('darkMode') === 'true') {
+        darkBtn.checked = true;
+        document.body.classList.add('dark-mode');
+    }
 
     // set timer to update timers on page
     setInterval(updateTimer, 1000);
@@ -294,7 +338,7 @@ function uploadFiles(files, fileRows) {
             if (xhr.status === 200) {
                 const data = JSON.parse(xhr.responseText);
 
-                storeFile({ expires: data.expiration, name: data.filename,
+                storeFile({ created: data.created, expires: data.expiration, name: data.filename,
                             original_name: data.original_name, password: data.password, size: data.size});
 
                 fileRows[i].dataset.filename = data.filename;
@@ -306,6 +350,11 @@ function uploadFiles(files, fileRows) {
                     if (data.expiration) {
                         timer.dataset.time = data.expiration;
                         fileRows[i].cells[2].appendChild(timer);
+                    } else {
+                        var date = new Date(data.created * 1000);
+                        var datestr = ('0' + date.getUTCDate()).slice(-2) + '/' + ('0' + (date.getUTCMonth() + 1)).slice(-2) + '/' + date.getUTCFullYear();
+                        var timestr = ('0' + date.getUTCHours()).slice(-2) + ':' + ('0' + date.getUTCMinutes()).slice(-2) + ':' + ('0' + date.getUTCSeconds()).slice(-2);
+                        fileRows[i].cells[2].innerHTML = "<span class='permanent-date'><small>Uploaded:</small> " + datestr + " " + timestr + "</span>";
                     }
                 }, 300);
             } else {
