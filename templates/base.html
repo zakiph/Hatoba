@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ config.TITLE }}</title>
+    <title>{{ config.TITLE }}{{ (' - ' ~ config.SUBTITLE) if config.SUBTITLE }}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <meta name="description" content="{{ config.DESCRIPTION }}">
 
@@ -20,5 +20,6 @@
         <span class="slider"></span>
     </label>
     {% block content %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/dark-mode.js') }}"></script>
 </body>
 </html>

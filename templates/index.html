@@ -28,8 +28,10 @@
     {% endif %}
 
     <div id="header">
-        <h1>HATOBA</h1>
-        <h2>simpler than ever</h2>
+        <h1>{{ config.TITLE }}</h1>
+        {% if config.SUBTITLE %}
+            <h2>{{ config.SUBTITLE }}</h2>
+        {% endif %}
     </div>
 
     <form id="theform" method=post enctype=multipart/form-data action="upload">

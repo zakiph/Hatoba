@@ -74,7 +74,6 @@ button {
     cursor: pointer;
 
     transition: color 0.6s;
-    transition: background-color 0.1s;
 }
 
 #upload-button:hover {
@@ -93,6 +92,11 @@ button {
     -ms-overflow-style: none;
     scrollbar-width: none;
     margin-top: 1rem;
+    pointer-events: none !important;
+}
+
+#table-wrapper * {
+    pointer-events: all;
 }
 
 #table-wrapper::-webkit-scrollbar {
@@ -215,6 +219,26 @@ button {
     text-decoration: underline;
 }
 
+#file-list td a::before {
+    content: "Copied!";
+    position: absolute;
+    visibility: hidden;
+    user-select: none;
+    font-style: italic;
+}
+
+#file-list td.copied {
+    text-overflow: clip;
+}
+
+#file-list td.copied a {
+    visibility: hidden;
+}
+
+#file-list td.copied a::before {
+    visibility: visible;
+}
+
 /* progress bar */
 
 progress[value] {
@@ -313,7 +337,7 @@ progress[value]::-webkit-progress-value {
 .permanent-date {
     display: flex;
     flex-direction: column;
-    margin: -0.5rem 0;
+    margin: -0.4rem 0;
 }
 
 .permanent-date small {
@@ -343,6 +367,7 @@ progress[value]::-webkit-progress-value {
     --width: 40px;
     --height: 20px;
     --gap: 1px;
+    --radius: 5px;
     width: var(--width);
     height: var(--height);
 }
@@ -362,7 +387,7 @@ progress[value]::-webkit-progress-value {
     bottom: 0;
     background-color: var(--primary-color, #333333);;
     transition: .4s;
-    border-radius: 5px;
+    border-radius: var(--radius);
 }
 
 .slider:before {
@@ -374,7 +399,7 @@ progress[value]::-webkit-progress-value {
     bottom: var(--gap);
     background-color: var(--secondary-color, #f4f1f1);
     transition: .4s;
-    border-radius: 5px;
+    border-radius: var(--radius);
 }
 
 input:checked+.slider {
@@ -408,6 +433,10 @@ select {
     transition: background-color 0.6s;
 }
 
+option {
+    color: var(--primary-color, #333333);
+    background-color: var(--secondary-color, #f4f1f1);
+}
 
 option:checked {
     background-color: var(--primary-color, #333333);
@@ -425,7 +454,14 @@ option:checked {
     gap: 10px;
     margin-top: 1rem;
     font-size: 1.2rem;
+    line-height: 1.2rem;
     display: none;
+}
+
+#delete-switch .switch {
+    --width: 28px;
+    --height: 16px;
+    --radius: 4px;
 }
 
 /* mobile css */
@@ -433,6 +469,13 @@ option:checked {
 @media screen and (max-width: 768px) {
     :root{
         font-size: 12px;
+    }
+    /* media query hover does not work on samsung so set for mobile like this */
+    #upload-button:hover {
+        background-color: var(--primary-color, #333333);
+    }
+    #upload-button:active {
+        background-color: var(--primary-color, #333333);
     }
     #file-list th, #file-list td {
         max-width: 45vw;
@@ -467,6 +510,7 @@ option:checked {
     left: 5px;
     --width: 32px;
     --height: 18px;
+    --radius: 4px;
 }
 
 #dark-mode-toggle input:checked+.slider {
@@ -475,11 +519,21 @@ option:checked {
 
 body.dark-mode {
     --primary-color: #f4f1f1;
+    --secondary-color: #1f1f1f;
+    /* --secondary-color: #0c0c0c; */
+}
+
+body.dark-mode.darker-mode {
+    --primary-color: #f4f1f1;
     --secondary-color: #000000;
 }
 
-.dark-mode .dragover {
-    --secondary-color: #black;
+body.dark-mode.dragover {
+    --secondary-color: #2d2d2d;
+}
+
+body.dark-mode.darker-mode.dragover {
+    --secondary-color: #000000;
 }
 
 .dark-mode progress[value]::-webkit-progress-bar {
@@ -493,3 +547,4 @@ body.dark-mode {
 .dark-mode #upload-button:active {
     background-color: #555555;
 }
+

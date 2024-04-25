@@ -3,7 +3,7 @@ input[type=text], input[type=password] {
     margin: 0;
     padding: 0;
     border: none;
-    background: none;
+    /* background: none; */
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;
@@ -33,6 +33,7 @@ input[type=text]:focus, input[type=password]:focus {
 #login-window h1 {
     margin-top: 0;
     margin-bottom: 0.5rem;
+    transition: color 0.6s;
 }
 
 #username, #password {
@@ -44,6 +45,13 @@ input[type=text]:focus, input[type=password]:focus {
     box-sizing: border-box;
     font-family: "Raleway", sans-serif;
     line-height: 0.5;
+    color: var(--primary-color, #333333);
+    background-color: var(--secondary-color, #f4f1f1);
+    transition: color 0.6s, background-color 0.6s;
+}
+
+#username, textarea {
+    resize: none;
 }
 
 #username::placeholder, #password::placeholder {
@@ -58,6 +66,7 @@ input[type=text]:focus, input[type=password]:focus {
     margin: 8px 0;
     border: none;
     cursor: pointer;
+    transition: color 0.6s, background-color 0.6s;
 }
 
 .login-form-button:hover {

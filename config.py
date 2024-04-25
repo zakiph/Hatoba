@@ -18,6 +18,7 @@ def load_config(app, config_path='config.ini'):
     app.config.from_mapping(
         SECRET_KEY=generate_store_secret_key() if not app.debug else 'dev',
         TITLE=config['app_settings'].get('title', 'HATOBA'),
+        SUBTITLE=config['app_settings'].get('subtitle'),
         DESCRIPTION=config['app_settings'].get('description', 'A simple file hosting service.'),
         DOMAIN=config['app_settings'].get('domain', 'localhost:5000'),
         DATABASE=os.path.join(config['app_settings'].get('database_path', app.instance_path), 'hatoba.sqlite'),

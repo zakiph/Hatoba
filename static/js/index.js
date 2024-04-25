@@ -102,10 +102,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const url = window.location.origin + row.cells[0].firstChild.getAttribute('href');
         navigator.clipboard.writeText(url).then(() => {
             // show toast in filename cell then fade out
-            row.cells[0].innerText = 'Copied!';
+            row.cells[0].classList.add('copied');
             setTimeout(() => {
-                row.cells[0].innerHTML = '';
-                row.cells[0].appendChild(filename);
+                row.cells[0].classList.remove('copied');
             }, 1000);
         });
     });
@@ -207,39 +206,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     handleMobile(mobile);
     mobile.addEventListener('change', handleMobile);
-
-    // dark mode
-
-    const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
-    const darkBtn = document.querySelector('#dark-mode-toggle input');
-
-    function handleDarkMode(e) {
-        if (e.matches) {
-            document.body.classList.add('dark-mode');
-            darkBtn.checked = true;
-        } else {
-            document.body.classList.remove('dark-mode');
-            darkBtn.checked = false;
-        }
-    }
-
-    handleDarkMode(darkMode);
-    darkMode.addEventListener('change', handleDarkMode);
-
-    darkBtn.addEventListener('change', function() {
-        if (darkBtn.checked) {
-            document.body.classList.add('dark-mode');
-            localStorage.setItem('darkMode', 'true');
-        } else {
-            document.body.classList.remove('dark-mode');
-            localStorage.setItem('darkMode', 'false');
-        }
-    });
-
-    if (localStorage.getItem('darkMode') === 'true') {
-        darkBtn.checked = true;
-        document.body.classList.add('dark-mode');
-    }
 
     // set timer to update timers on page
     setInterval(updateTimer, 1000);
