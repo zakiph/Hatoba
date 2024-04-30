@@ -74,6 +74,46 @@ def add_file_command(path):
     click.echo(f'File {basename} added as {filename}.')
     click.echo(f'File link is http://{current_app.config["DOMAIN"]}/f/{filename}')
 
+@click.command('delete-file')
+@click.argument('id')
+def delete_file_command(id):
+    """Delete a file."""
+    db = get_db()
+    file = db.execute('SELECT * FROM files WHERE id = ?', (id,)).fetchone()
+    if file is None:
+        click.echo('File not found.')
+    else:
+        try:
+            os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], file['name']))
+        except FileNotFoundError:
+            click.echo('File not found.')
+        db.execute('DELETE FROM files WHERE name = ?', (file['name'],))
+        db.commit()
+        click.echo(f'File {file["original_name"]} deleted.')
+
+from index import format_bytes
+
+@click.command('list-files')
+@click.option('order', '--order', default='id', help='Order by column')
+@click.option('desc', '--desc', is_flag=True, help='Order descending')
+def list_files_command(order, desc):
+    """List all files."""
+    db = get_db()
+
+    # Validate or map 'order' to prevent SQL injection
+    valid_columns = {'id': 'id', 'name': 'original_name', 'size': 'size', 'created': 'created'}
+    order_column = valid_columns.get(order.lower(), 'id')  # Default to 'id' if invalid
+
+    order_direction = 'DESC' if desc else 'ASC'
+
+    # Construct the query string with safe column names and direction
+    query = f'SELECT * FROM files ORDER BY {order_column} {order_direction}'
+
+    files = db.execute(query).fetchall()
+    click.echo('ID  Name                 Size    Created')
+    for file in files:
+        click.echo(f'{file["id"]}: {file["original_name"]:20} {format_bytes(file["size"]):>7} {file["created"]}')
+
 from datetime import datetime, timedelta
 
 @click.command('print-stats')
@@ -99,4 +139,6 @@ def add_commands(app):
     app.cli.add_command(delete_user_command)
     app.cli.add_command(refresh_config_command)
     app.cli.add_command(add_file_command)
+    app.cli.add_command(delete_file_command)
+    app.cli.add_command(list_files_command)
     app.cli.add_command(print_stats_command)
